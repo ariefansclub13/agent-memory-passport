@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agent Memory Passport — Format memori portabel untuk AI agent</title>
+<style>
+  :root {
+    --bg: #fafafa;
+    --surface: #ffffff;
+    --text: #111827;
+    --muted: #6b7280;
+    --border: #e5e7eb;
+    --accent: #2563eb;
+    --accent-soft: #eff6ff;
+    --code-bg: #111827;
+    --code-text: #e5e7eb;
+    --radius: 12px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.65;
+    font-size: 16px;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 880px; margin: 0 auto; padding: 0 24px; }
+  header { padding: 72px 0 40px; }
+  .badge {
+    display: inline-block;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    color: var(--accent);
+    background: var(--accent-soft);
+    border: 1px solid #dbeafe;
+    border-radius: 999px;
+    padding: 4px 12px;
+    margin-bottom: 20px;
+  }
+  h1 { font-size: 40px; line-height: 1.2; letter-spacing: -0.02em; font-weight: 700; }
+  h1 span { color: var(--accent); }
+  .lead { font-size: 18px; color: var(--muted); margin-top: 16px; max-width: 640px; }
+  .lead-en { font-size: 15px; color: var(--muted); margin-top: 8px; max-width: 640px; }
+  section { padding: 40px 0; border-top: 1px solid var(--border); }
+  h2 { font-size: 22px; letter-spacing: -0.01em; margin-bottom: 8px; }
+  .sub { color: var(--muted); font-size: 15px; margin-bottom: 24px; max-width: 640px; }
+  .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 24px 20px;
+  }
+  .card .num {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 28px; height: 28px; border-radius: 50%;
+    background: var(--accent-soft); color: var(--accent);
+    font-size: 13px; font-weight: 700; margin-bottom: 12px;
+  }
+  .card .icon {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 44px; height: 44px; border-radius: 12px;
+    background: var(--accent-soft); color: var(--accent);
+    margin-bottom: 14px;
+  }
+  .card .icon svg { width: 24px; height: 24px; }
+  .hero { display: flex; gap: 40px; align-items: center; }
+  .hero-text { flex: 1; }
+  .hero-visual { flex: 0 0 260px; }
+  .hero-visual img { width: 100%; height: auto; display: block; border-radius: 16px; border: 1px solid var(--border); }
+  .hero-visual svg { width: 100%; height: auto; display: block; }
+
+  /* Efek cyber / futuristik — halus, bukan norak */
+  .card, .step { transition: transform .25s ease, border-color .25s ease, box-shadow .25s ease; }
+  .card:hover, .step:hover { transform: translateY(-4px); border-color: #93c5fd; box-shadow: 0 12px 28px rgba(37,99,235,.14); }
+  .card:hover .icon { background: var(--accent); color: #fff; }
+  .card .icon { transition: background .25s ease, color .25s ease; }
+  .hero-visual { transition: transform .3s ease; }
+  .hero-visual:hover { transform: translateY(-4px) rotate(-1deg); }
+  .badge { animation: pulse-dot 2.4s ease-in-out infinite; }
+  @keyframes pulse-dot { 0%,100% { box-shadow: 0 0 0 0 rgba(37,99,235,.25); } 50% { box-shadow: 0 0 0 6px rgba(37,99,235,0); } }
+  .btn { transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease; }
+  .btn:hover { transform: translateY(-1px); box-shadow: 0 6px 16px rgba(37,99,235,.18); }
+  .btn.primary:hover { box-shadow: 0 8px 20px rgba(37,99,235,.35); }
+  .tab { transition: all .2s ease; }
+  .tab:hover { transform: translateY(-1px); }
+  .codebox { position: relative; overflow: hidden; }
+  .codebox::after { content: ""; position: absolute; left: 0; right: 0; height: 56px; top: -56px; background: linear-gradient(to bottom, transparent, rgba(37,99,235,.08)); animation: scan 5s linear infinite; pointer-events: none; }
+  @keyframes scan { 0% { top: -56px; } 100% { top: 100%; } }
+  .rules li { transition: transform .25s ease, border-color .25s ease; }
+  .rules li:hover { transform: translateX(4px); border-color: #93c5fd; }
+  header { position: relative; overflow: hidden; }
+  header::before { content: ""; position: absolute; inset: 0; background-image: linear-gradient(rgba(37,99,235,.05) 1px, transparent 1px), linear-gradient(90deg, rgba(37,99,235,.05) 1px, transparent 1px); background-size: 32px 32px; pointer-events: none; mask-image: linear-gradient(to bottom, black, transparent 85%); }
+
+  .hero-visual img { animation: floaty 5s ease-in-out infinite; }
+  @keyframes floaty { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+  .card:active, .step:active, .rules li:active { transform: translateY(-2px); border-color: #93c5fd; }
+  section { animation: fadeUp .6s ease both; }
+  section:nth-of-type(2) { animation-delay: .08s; } section:nth-of-type(3) { animation-delay: .16s; } section:nth-of-type(4) { animation-delay: .24s; }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+  @media (max-width: 640px) { .hero-visual { flex: none; width: 100%; max-width: 320px; } }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+  @media (max-width: 640px) { .hero { flex-direction: column; align-items: flex-start; } .hero-visual { flex: none; width: 220px; } }
+  .card h3 { font-size: 16px; margin-bottom: 6px; }
+  .card p { font-size: 14px; color: var(--muted); }
+  .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+  .tab {
+    font: inherit; font-size: 14px; font-weight: 600;
+    padding: 8px 14px; border-radius: 999px;
+    border: 1px solid var(--border); background: var(--surface); color: var(--muted);
+    cursor: pointer;
+  }
+  .tab:hover { border-color: var(--accent); color: var(--accent); }
+  .tab.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .codebox {
+    background: var(--code-bg); color: var(--code-text);
+    border-radius: var(--radius); padding: 24px; overflow-x: auto;
+  }
+  .codebox pre { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 13px; line-height: 1.6; white-space: pre; }
+  .code-actions { display: flex; gap: 10px; margin-top: 14px; flex-wrap: wrap; }
+  .btn {
+    font: inherit; font-size: 14px; font-weight: 600;
+    padding: 9px 16px; border-radius: 8px; cursor: pointer;
+    border: 1px solid var(--border); background: var(--surface); color: var(--text);
+  }
+  .btn:hover { border-color: var(--accent); color: var(--accent); }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .btn.primary:hover { background: #1d4ed8; color: #fff; }
+  .status { font-size: 14px; font-weight: 600; align-self: center; }
+  .status.ok { color: #15803d; }
+  .status.bad { color: #b91c1c; }
+  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; counter-reset: step; }
+  .step { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 24px 20px; }
+  .step .n {
+    font-size: 13px; font-weight: 700; color: var(--accent);
+    letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 10px;
+  }
+  .step h3 { font-size: 16px; margin-bottom: 6px; }
+  .step p { font-size: 14px; color: var(--muted); }
+  .step code {
+    display: block; margin-top: 12px; padding: 10px 12px;
+    background: var(--bg); border: 1px solid var(--border); border-radius: 8px;
+    font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 12.5px;
+    color: var(--text); overflow-x: auto; white-space: nowrap;
+  }
+  .rules { list-style: none; }
+  .rules li {
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 16px 20px; margin-bottom: 10px; font-size: 15px;
+  }
+  .rules li strong { display: block; font-size: 15px; margin-bottom: 2px; }
+  .rules li span { color: var(--muted); font-size: 14px; }
+  footer { padding: 40px 0 64px; border-top: 1px solid var(--border); color: var(--muted); font-size: 14px; }
+  footer a { color: var(--accent); text-decoration: none; }
+  footer a:hover { text-decoration: underline; }
+  footer .files { margin-top: 8px; }
+
+  /* Efek cyber / futuristik — halus, bukan norak */
+  .card, .step { transition: transform .25s ease, border-color .25s ease, box-shadow .25s ease; }
+  .card:hover, .step:hover { transform: translateY(-4px); border-color: #93c5fd; box-shadow: 0 12px 28px rgba(37,99,235,.14); }
+  .card:hover .icon { background: var(--accent); color: #fff; }
+  .card .icon { transition: background .25s ease, color .25s ease; }
+  .hero-visual { transition: transform .3s ease; }
+  .hero-visual:hover { transform: translateY(-4px) rotate(-1deg); }
+  .badge { animation: pulse-dot 2.4s ease-in-out infinite; }
+  @keyframes pulse-dot { 0%,100% { box-shadow: 0 0 0 0 rgba(37,99,235,.25); } 50% { box-shadow: 0 0 0 6px rgba(37,99,235,0); } }
+  .btn { transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease; }
+  .btn:hover { transform: translateY(-1px); box-shadow: 0 6px 16px rgba(37,99,235,.18); }
+  .btn.primary:hover { box-shadow: 0 8px 20px rgba(37,99,235,.35); }
+  .tab { transition: all .2s ease; }
+  .tab:hover { transform: translateY(-1px); }
+  .codebox { position: relative; overflow: hidden; }
+  .codebox::after { content: ""; position: absolute; left: 0; right: 0; height: 56px; top: -56px; background: linear-gradient(to bottom, transparent, rgba(37,99,235,.08)); animation: scan 5s linear infinite; pointer-events: none; }
+  @keyframes scan { 0% { top: -56px; } 100% { top: 100%; } }
+  .rules li { transition: transform .25s ease, border-color .25s ease; }
+  .rules li:hover { transform: translateX(4px); border-color: #93c5fd; }
+  header { position: relative; overflow: hidden; }
+  header::before { content: ""; position: absolute; inset: 0; background-image: linear-gradient(rgba(37,99,235,.05) 1px, transparent 1px), linear-gradient(90deg, rgba(37,99,235,.05) 1px, transparent 1px); background-size: 32px 32px; pointer-events: none; mask-image: linear-gradient(to bottom, black, transparent 85%); }
+
+  .hero-visual img { animation: floaty 5s ease-in-out infinite; }
+  @keyframes floaty { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+  .card:active, .step:active, .rules li:active { transform: translateY(-2px); border-color: #93c5fd; }
+  section { animation: fadeUp .6s ease both; }
+  section:nth-of-type(2) { animation-delay: .08s; } section:nth-of-type(3) { animation-delay: .16s; } section:nth-of-type(4) { animation-delay: .24s; }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+  @media (max-width: 640px) { .hero-visual { flex: none; width: 100%; max-width: 320px; } }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+  @media (max-width: 640px) {
+    h1 { font-size: 30px; }
+    header { padding: 48px 0 32px; }
+    .cards, .steps { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="hero">
+      <div class="hero-text">
+    <span class="badge">v1.0 &middot; Format Terbuka / Open Format &middot; MIT</span>
+    <h1>Agent Memory <span>Passport</span></h1>
+    <p class="lead">Satu file JSON berisi memori agent yang boleh dibawa pindah — supaya agent tidak mulai dari nol tiap ganti platform.</p>
+    <p class="lead-en">One JSON file holding an agent&rsquo;s portable memory — so an agent does not start from zero every time it changes platform.</p>
+      </div>
+      <div class="hero-visual">
+        <img src="cyber-passport-hero.webp" alt="Kartu paspor digital bercahaya gaya cyber">
+      </div>
+    </div>
+  </header>
+
+  <section>
+    <h2>Apa itu Passport?</h2>
+    <p class="sub">Format standar v1.0 untuk memori agent yang portabel: identitas, preferensi, fakta, keputusan, tujuan, dan relasi. Hanya ringkasan yang dipilih pemiliknya yang masuk ke dalam passport.</p>
+    <div class="cards">
+      <div class="card">
+        <span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 8h11l-3-3M17 16H6l3 3"/></svg></span>
+        <h3>Portabel</h3>
+        <p>Format JSON sederhana. Agent baru tidak perlu bertanya ulang semua hal dari nol.</p>
+      </div>
+      <div class="card">
+        <span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.5-6.5 8-6.5s8 2.5 8 6.5"/></svg></span>
+        <h3>Milik pemilik</h3>
+        <p>Passport hanya berpindah kalau pemiliknya sendiri yang export dan import. Tidak ada penyalinan paksa.</p>
+      </div>
+      <div class="card">
+        <span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 5-3.5 8.5-7 10-3.5-1.5-7-5-7-10V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg></span>
+        <h3>Aman</h3>
+        <p>Password, seed phrase, dan API key dilarang masuk. Validator menolaknya, dan redact menghapusnya.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Contoh Passport</h2>
+    <p class="sub">Data fiktif dari <code>example-passport.json</code> — bukan data asli siapa pun. Pilih tab untuk melihat tiap bagian.</p>
+    <div class="tabs" id="tabs">
+      <button class="tab active" data-view="all">Semua / All</button>
+      <button class="tab" data-view="identity">Identitas</button>
+      <button class="tab" data-view="preferences">Preferensi</button>
+      <button class="tab" data-view="facts">Fakta</button>
+      <button class="tab" data-view="decisions">Keputusan &amp; Tujuan</button>
+    </div>
+    <div class="codebox"><pre id="json-view"></pre></div>
+    <div class="code-actions">
+      <button class="btn primary" id="copy-btn" type="button">Salin JSON / Copy JSON</button>
+      <button class="btn" id="validate-btn" type="button">Cek validasi / Validate</button>
+      <span class="status" id="status"></span>
+    </div>
+  </section>
+
+  <section>
+    <h2>Export &amp; Import dalam 3 Langkah</h2>
+    <p class="sub">Tiga langkah, tanpa server, tanpa akun. Cukup Python standar library.</p>
+    <div class="steps">
+      <div class="step">
+        <div class="n">Langkah 1</div>
+        <h3>Buat &amp; isi</h3>
+        <p>Buat passport, tambah fakta, preferensi, dan keputusan.</p>
+        <code>p = create_passport("AgenSaya")</code>
+      </div>
+      <div class="step">
+        <div class="n">Langkah 2</div>
+        <h3>Validasi &amp; export</h3>
+        <p>Validasi dulu, lalu export ke file JSON. Gagal sebelum menulis kalau tidak valid.</p>
+        <code>export_passport(p, "passport.json")</code>
+      </div>
+      <div class="step">
+        <div class="n">Langkah 3</div>
+        <h3>Import di platform lain</h3>
+        <p>Buka file itu di platform lain. Passport divalidasi lagi saat dibaca.</p>
+        <code>p2 = import_passport("passport.json")</code>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Aturan Privasi</h2>
+    <p class="sub">Garis yang tidak boleh dilanggar. Validator menegakkannya secara otomatis.</p>
+    <ul class="rules">
+      <li>
+        <strong>Tidak ada data sensitif</strong>
+        <span>Password, seed phrase, API key, kode OTP, dan nomor kartu dilarang masuk passport. / Passwords, seed phrases, API keys, OTP codes, and card numbers are forbidden.</span>
+      </li>
+      <li>
+        <strong>Hanya penanda, tanpa nilai</strong>
+        <span>Yang boleh disimpan hanyalah penanda dengan key netral, contoh <code>"kaggle_access": "stored in vault"</code>.</span>
+      </li>
+      <li>
+        <strong>Pemilik yang memutuskan</strong>
+        <span>Agent tidak boleh meng-export memori tanpa izin pemiliknya. / An agent must not export memory without the owner&rsquo;s permission.</span>
+      </li>
+      <li>
+        <strong>Bukan pengganti memori internal</strong>
+        <span>Passport adalah ringkasan portabel, bukan seluruh memori agent. / A Passport is a portable summary, not the agent&rsquo;s whole memory.</span>
+      </li>
+    </ul>
+  </section>
+
+  <footer>
+    <p>Agent Memory Passport v1.0 — format terbuka, lisensi MIT.</p>
+    <p>Credit by LF (Last Friday).</p>
+    <p class="files">File di repo ini: <a href="SPEC.md">SPEC.md</a> &middot; <a href="passport.py">passport.py</a> &middot; <a href="example-passport.json">example-passport.json</a> &middot; <a href="test_passport.py">test_passport.py</a> &middot; <a href="README.md">README.md</a> &middot; <a href="LICENSE">LICENSE</a></p>
+  </footer>
+
+</div>
+
+<script>
+"use strict";
+
+// Data contoh yang sama dengan example-passport.json (fiktif).
+var PASSPORT = {
+  "agent": {"id": "agent-contoh-001", "model": "contoh-model-1.0", "name": "ContohAgent", "platform": "contoh-platform"},
+  "created": "2026-12-03T10:00:00Z",
+  "decisions": [{"created": "2026-12-03T10:00:00Z", "decision": "Gunakan format code block untuk teks yang perlu dicopy. / Use code blocks for text that needs to be copied.", "id": "dec-001", "reason": "Supaya pemilik tinggal tap-copy. / So the owner can tap-copy.", "source": "owner"}],
+  "facts": [
+    {"confidence": 0.9, "created": "2026-12-03T10:00:00Z", "id": "fact-001", "source": "owner", "tags": ["makanan", "pagi"], "text": "Pemilik suka kopi hitam di pagi hari. / The owner likes black coffee in the morning."},
+    {"confidence": 0.8, "created": "2026-12-03T10:00:00Z", "id": "fact-002", "source": "owner", "tags": ["kerja"], "text": "Pemilik bekerja dari rumah dan fokus pada konten kreatif. / The owner works from home and focuses on creative content."}
+  ],
+  "goals": [{"created": "2026-12-03T10:00:00Z", "id": "goal-001", "status": "active", "title": "Belajar bahasa Inggris 15 menit per hari / Learn English 15 minutes a day"}],
+  "identity": {"language": "id", "name": "ContohAgent", "role": "asisten pribadi / personal assistant", "timezone": "Asia/Jakarta"},
+  "owner": {"id": "owner-contoh-001", "name": "Pemilik Contoh"},
+  "passport_version": "1.0",
+  "preferences": [
+    {"created": "2026-12-03T10:00:00Z", "id": "pref-001", "key": "bahasa", "source": "owner", "value": "Indonesia santai"},
+    {"created": "2026-12-03T10:00:00Z", "id": "pref-002", "key": "format_copy", "source": "owner", "value": "code block"},
+    {"created": "2026-12-03T10:00:00Z", "id": "pref-003", "key": "kaggle_access", "source": "owner", "value": "stored in vault"}
+  ],
+  "redaction_rules": ["Jangan simpan password, seed phrase, API key, kode OTP, atau nomor kartu. / Do not store passwords, seed phrases, API keys, OTP codes, or card numbers."],
+  "relationships": [{"created": "2026-12-03T10:00:00Z", "id": "rel-001", "name": "Teman Contoh", "notes": "Suka masakan pedas. / Likes spicy food.", "relation": "teman / friend"}],
+  "updated": "2026-12-03T10:00:00Z"
+};
+
+var VIEWS = {
+  all: function (p) { return p; },
+  identity: function (p) { return { agent: p.agent, owner: p.owner, identity: p.identity, passport_version: p.passport_version }; },
+  preferences: function (p) { return { preferences: p.preferences }; },
+  facts: function (p) { return { facts: p.facts }; },
+  decisions: function (p) { return { decisions: p.decisions, goals: p.goals, relationships: p.relationships }; }
+};
+
+var viewEl = document.getElementById("json-view");
+var statusEl = document.getElementById("status");
+var currentView = "all";
+
+function render(view) {
+  currentView = view;
+  viewEl.textContent = JSON.stringify(VIEWS[view](PASSPORT), null, 2);
+  var tabs = document.querySelectorAll("#tabs .tab");
+  for (var i = 0; i < tabs.length; i++) {
+    tabs[i].classList.toggle("active", tabs[i].getAttribute("data-view") === view);
+  }
+  statusEl.textContent = "";
+  statusEl.className = "status";
+}
+
+document.getElementById("tabs").addEventListener("click", function (e) {
+  var btn = e.target.closest(".tab");
+  if (btn) { render(btn.getAttribute("data-view")); }
+});
+
+document.getElementById("copy-btn").addEventListener("click", function () {
+  var text = JSON.stringify(VIEWS[currentView](PASSPORT), null, 2);
+  function done() {
+    statusEl.textContent = "Disalin / Copied";
+    statusEl.className = "status ok";
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(done, function () { fallbackCopy(text); done(); });
+  } else {
+    fallbackCopy(text); done();
+  }
+});
+
+function fallbackCopy(text) {
+  var ta = document.createElement("textarea");
+  ta.value = text;
+  document.body.appendChild(ta);
+  ta.select();
+  try { document.execCommand("copy"); } catch (err) { /* clipboard tidak tersedia */ }
+  document.body.removeChild(ta);
+}
+
+document.getElementById("validate-btn").addEventListener("click", function () {
+  var errors = [];
+  if (PASSPORT.passport_version !== "1.0") { errors.push("passport_version harus 1.0"); }
+  if (!PASSPORT.agent || !PASSPORT.agent.name) { errors.push("agent.name wajib ada"); }
+  ["preferences", "facts", "decisions", "goals", "relationships"].forEach(function (k) {
+    if (!Array.isArray(PASSPORT[k])) { errors.push(k + " harus berupa daftar"); }
+  });
+  var bad = ["password", "api_key", "seed", "mnemonic", "private_key", "token"];
+  var raw = JSON.stringify(PASSPORT).toLowerCase();
+  bad.forEach(function (w) {
+    if (raw.indexOf('"' + w + '"') !== -1) { errors.push("field sensitif terdeteksi: " + w); }
+  });
+  if (errors.length === 0) {
+    statusEl.textContent = "Valid — passport lolos pemeriksaan";
+    statusEl.className = "status ok";
+  } else {
+    statusEl.textContent = "Tidak valid: " + errors.join("; ");
+    statusEl.className = "status bad";
+  }
+});
+
+render("all");
+
+// Tilt halus hero mengikuti mouse — efek cyber ringan
+var heroVisual = document.querySelector(".hero-visual");
+if (heroVisual) {
+  heroVisual.addEventListener("mousemove", function (e) {
+    var r = heroVisual.getBoundingClientRect();
+    var x = (e.clientX - r.left) / r.width - 0.5;
+    var y = (e.clientY - r.top) / r.height - 0.5;
+    heroVisual.style.transform = "perspective(600px) rotateY(" + (x * 6) + "deg) rotateX(" + (-y * 6) + "deg) translateY(-4px)";
+  });
+  heroVisual.addEventListener("mouseleave", function () { heroVisual.style.transform = ""; });
+}
+
+</script>
+</body>
+</html>
